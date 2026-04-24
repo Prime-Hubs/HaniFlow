@@ -4,228 +4,223 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hani-Flow | No Download, Only Pain</title>
+    <title>HaniFlow | Kegareboshi Ep 3</title>
     
-    <!-- Design Tokens -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@700&display=swap" rel="stylesheet">
+    <!-- Video JS Minimal & Styling -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@videojs/html/cdn/video-minimal.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
-    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        inter: ['Inter', 'sans-serif'],
-                        outfit: ['Outfit', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
     <style>
-        body { background-color: #ffffff; color: #111111; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        /* Card UI - Reference Style */
-        .hani-card {
-            position: relative;
-            aspect-ratio: 1/1;
+        :root { --accent: #ff003c; }
+        body { 
+            background-color: #0f0f0f; 
+            color: #ffffff; 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* YouTube-ish Layout */
+        .player-container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Rounded & Aesthetic Video Box */
+        video-player {
+            display: block;
+            width: 100%;
+            border-radius: 16px;
             overflow: hidden;
-            border-radius: 12px;
             background: #000;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            aspect-ratio: 16/9;
+        }
+
+        video-minimal-skin video {
+            border-radius: 16px;
+        }
+
+        /* Universal Ad Virus: Ghost Overlay */
+        #ghost-ad {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999;
+            display: none;
             cursor: pointer;
-            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
-        }
-        .hani-card img {
-            width: 100%; height: 100%; object-fit: cover;
-            opacity: 0.8; transition: transform 0.7s ease, opacity 0.5s;
-        }
-        .hani-card:hover img { transform: scale(1.1); opacity: 0.5; }
-        .hani-card-info {
-            position: absolute; bottom: 0; left: 0; right: 0;
-            padding: 15px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
-            text-align: center;
-        }
-        .hani-card-title {
-            color: #fff; font-size: 11px; font-weight: 800;
-            text-transform: uppercase; letter-spacing: 0.08em;
         }
 
-        /* Player Overrides */
-        .video-js { width: 100%; border-radius: 20px; overflow: hidden; background: #000; }
-        .vjs-big-play-button { display: none !important; }
-        .vjs-control-bar { background: rgba(0,0,0,0.8) !important; backdrop-filter: blur(10px); }
-        
-        .page-btn {
-            padding: 10px 20px; border-radius: 12px; border: 1px solid #eee;
-            font-weight: 700; transition: 0.3s;
+        /* Custom UI Elements */
+        .badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
         }
-        .page-btn.active { background: #111; color: #fff; border-color: #111; }
 
-        .view { display: none; }
-        .view.active { display: block; }
+        .btn-action {
+            background: #272727;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-action:hover { background: #3f3f3f; }
 
-        /* Floating Ad Skeleton */
-        .ad-insect { position: fixed; z-index: 100; pointer-events: none; }
+        /* Hidden Scrollbar */
+        ::-webkit-scrollbar { display: none; }
     </style>
 </head>
-<body>
+<body class="pb-10">
 
     <script>
-        const CONFIG = {
-            // TERE 3 SMART LINKS YAHAN DAAL
-            AD_NETWORKS: [
-                "https://link1.com", 
-                "https://link2.com", 
-                "https://link3.com"
-            ],
-            TELEGRAM: "https://t.me/yourchannel",
-            PER_PAGE: 6
-        };
+        const AD_LINKS = [
+            "https://smartlink1.com",
+            "https://smartlink2.com",
+            "https://smartlink3.com"
+        ];
 
-        let db = [];
-        let currentPage = 1;
-        let player = null;
-        let clickCount = 0;
+        let adCounter = 0;
 
-        // Har 3 click par ek random ad link khulega (Cockroach Logic)
-        function triggerCockroachAd() {
-            clickCount++;
-            if(clickCount % 3 === 0) {
-                const randomAd = CONFIG.AD_NETWORKS[Math.floor(Math.random() * CONFIG.AD_NETWORKS.length)];
-                window.open(randomAd, '_blank');
-            }
+        function triggerUniversalAd() {
+            adCounter++;
+            const link = AD_LINKS[Math.floor(Math.random() * AD_LINKS.length)];
+            window.open(link, '_blank');
         }
 
-        window.onclick = () => triggerCockroachAd();
+        // Ghost Ad Logic: Har 15 sec mein screen "hijack" hogi
+        setInterval(() => {
+            const ghost = document.getElementById('ghost-ad');
+            ghost.style.display = 'block';
+            setTimeout(() => ghost.style.display = 'none', 3000);
+        }, 15000);
     </script>
 
-    <!-- HEADER -->
-    <header class="p-5 flex justify-between items-center border-b border-gray-50 sticky top-0 bg-white/90 backdrop-blur-md z-50">
+    <!-- Invisible Hijacker -->
+    <div id="ghost-ad" onclick="triggerUniversalAd()"></div>
+
+    <!-- Header -->
+    <header class="p-4 flex justify-between items-center sticky top-0 bg-[#0f0f0f]/90 backdrop-blur-md z-50">
         <div class="flex items-center gap-2">
-            <div class="bg-rose-600 text-white w-8 h-8 rounded flex items-center justify-center font-bold font-outfit">H</div>
-            <span class="font-outfit font-bold text-xl tracking-tight">HANI-FLOW</span>
+            <div class="bg-red-600 text-white p-1 rounded-lg">
+                <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+            </div>
+            <span class="font-extrabold text-xl tracking-tighter uppercase italic">HaniFlow</span>
         </div>
-        <div class="flex gap-4 text-gray-400">
-            <i data-lucide="search" class="w-5 h-5"></i>
-            <i data-lucide="send" class="w-5 h-5" onclick="window.open(CONFIG.TELEGRAM)"></i>
+        <div class="flex gap-4">
+            <i data-lucide="search" class="w-6 h-6"></i>
+            <div class="w-8 h-8 bg-gradient-to-tr from-purple-500 to-pink-500 rounded-full"></div>
         </div>
     </header>
 
-    <!-- MAIN GRID VIEW -->
-    <section id="main-view" class="view active max-w-5xl mx-auto px-6 py-10">
-        <div class="mb-10 flex items-center justify-between">
-            <h2 class="text-[10px] font-black uppercase tracking-[0.4em] text-gray-300">Weekly Stream</h2>
-            <div class="h-[1px] flex-1 bg-gray-50 mx-6"></div>
-        </div>
+    <main class="player-container px-0 md:px-4 mt-2">
+        <!-- The Player Section (YouTube Style) -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            
+            <div class="flex-1">
+                <!-- Video.js Minimal Container -->
+                <div class="relative group" onclick="if(Math.random() < 0.3) triggerUniversalAd()">
+                    <video-player>
+                        <video-minimal-skin>
+                            <video id="main-video" src="https://hstorage.xyz/files/K/kegareboshi/kegareboshi-3_1080p.mp4" playsinline></video>
+                        </video-minimal-skin>
+                    </video-player>
+                </div>
 
-        <div id="grid" class="grid grid-cols-2 md:grid-cols-3 gap-6">
-            <!-- Videos inject honge -->
-        </div>
+                <!-- Video Meta Data -->
+                <div class="mt-4 px-4 md:px-0">
+                    <h1 class="text-xl md:text-2xl font-extrabold leading-tight">Kegareboshi – Episode 3 - Watch On HaniFlow</h1>
+                    
+                    <div class="flex flex-wrap items-center justify-between mt-4 gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-zinc-800 rounded-full flex items-center justify-center font-bold">H</div>
+                            <div>
+                                <p class="font-bold text-sm">HaniFlow Official <span class="text-zinc-500 font-normal">✔</span></p>
+                                <p class="text-xs text-zinc-500">1.2M subbers</p>
+                            </div>
+                            <button onclick="triggerUniversalAd()" class="bg-white text-black px-4 py-2 rounded-full font-bold text-sm ml-2">Subscribe</button>
+                        </div>
 
-        <div id="pagination" class="mt-16 flex justify-center gap-2">
-            <!-- Pages inject honge -->
-        </div>
-    </section>
+                        <div class="flex items-center gap-2">
+                            <div class="btn-action">
+                                <i data-lucide="thumbs-up" class="w-4 h-4"></i> 42K | <i data-lucide="thumbs-down" class="w-4 h-4"></i>
+                            </div>
+                            <div class="btn-action" onclick="triggerUniversalAd()">
+                                <i data-lucide="share-2" class="w-4 h-4"></i> Share
+                            </div>
+                            <div class="btn-action bg-zinc-800/50 text-zinc-500">
+                                <i data-lucide="download-cloud" class="w-4 h-4"></i> <span class="line-through">Download</span>
+                            </div>
+                        </div>
+                    </div>
 
-    <!-- PLAYER VIEW -->
-    <section id="player-view" class="view min-h-screen bg-black">
-        <div class="p-6 flex items-center justify-between bg-gradient-to-b from-black to-transparent text-white">
-            <button onclick="closePlayer()" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center"><i data-lucide="chevron-left"></i></button>
-            <span id="video-label" class="font-bold text-xs truncate max-w-[200px]">Streaming...</span>
-            <button onclick="window.open(CONFIG.TELEGRAM)" class="w-10 h-10 bg-sky-500 rounded-full flex items-center justify-center"><i data-lucide="send" class="w-4 h-4"></i></button>
-        </div>
-
-        <div class="h-[70vh] flex flex-col items-center justify-center px-4">
-            <div class="w-full max-w-4xl rounded-[32px] overflow-hidden shadow-2xl">
-                <video id="vjs-player" class="video-js vjs-default-skin vjs-fluid" controls preload="auto"></video>
+                    <!-- Description Box -->
+                    <div class="mt-4 bg-zinc-800/40 p-4 rounded-xl text-sm leading-relaxed" onclick="triggerUniversalAd()">
+                        <p class="font-bold mb-1">104K views &bull; 2 hours ago</p>
+                        <p class="text-zinc-300">The most awaited episode is here. Make sure to use headphones and lock your door. Kegareboshi Ep 3 streaming in 1080p Ultra HD. <span class="text-white font-bold cursor-pointer">...more</span></p>
+                    </div>
+                </div>
             </div>
-            <div class="mt-8 w-full max-w-4xl">
-                <h1 id="video-title" class="text-white text-2xl font-bold font-outfit mb-2">...</h1>
-                <p class="text-gray-500 text-sm">Streaming server 1: Active. No downloads allowed. Join TG for backup.</p>
+
+            <!-- Sidebar (Next Videos) -->
+            <div class="w-full lg:w-[400px] px-4 md:px-0 space-y-4">
+                <div class="flex gap-2 overflow-x-auto pb-2">
+                    <span class="badge bg-white text-black">All</span>
+                    <span class="badge">Uncensored</span>
+                    <span class="badge">Trending</span>
+                    <span class="badge">New Release</span>
+                </div>
+
+                <!-- Suggested Item 1 -->
+                <div class="flex gap-3 group cursor-pointer" onclick="triggerUniversalAd()">
+                    <div class="w-40 h-24 bg-zinc-800 rounded-xl overflow-hidden shrink-0 relative">
+                        <img src="https://picsum.photos/seed/1/300/200" class="w-full h-full object-cover">
+                        <span class="absolute bottom-1 right-1 bg-black/80 text-[10px] font-bold px-1 rounded">24:15</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold line-clamp-2">Next: Midnight Chaos - The Reckoning</h3>
+                        <p class="text-xs text-zinc-500 mt-1">HaniFlow Original</p>
+                        <p class="text-[10px] text-zinc-600">500K views &bull; 1 day ago</p>
+                    </div>
+                </div>
+
+                <!-- Suggested Item 2 -->
+                <div class="flex gap-3 group cursor-pointer" onclick="triggerUniversalAd()">
+                    <div class="w-40 h-24 bg-zinc-800 rounded-xl overflow-hidden shrink-0 relative">
+                        <img src="https://picsum.photos/seed/2/300/200" class="w-full h-full object-cover">
+                        <span class="absolute bottom-1 right-1 bg-black/80 text-[10px] font-bold px-1 rounded">12:05</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold line-clamp-2">Kegareboshi - Behind the Scenes</h3>
+                        <p class="text-xs text-zinc-500 mt-1">HaniFlow Updates</p>
+                        <p class="text-[10px] text-zinc-600">1M views &bull; 4 days ago</p>
+                    </div>
+                </div>
             </div>
+
         </div>
-    </section>
+    </main>
 
     <script>
         lucide.createIcons();
-
-        async function init() {
-            try {
-                const r = await fetch('video.json');
-                db = await r.json();
-                render();
-            } catch(e) { 
-                console.error("video.json missing!"); 
-                // Fallback for demo
-                db = [{id:1, title:"Oceans Demo", thumbnail:"https://picsum.photos/seed/1/600", video_url:"https://vjs.zencdn.net/v/oceans.mp4"}];
-                render();
-            }
-        }
-
-        function render() {
-            const grid = document.getElementById('grid');
-            const start = (currentPage - 1) * CONFIG.PER_PAGE;
-            const items = db.slice(start, start + CONFIG.PER_PAGE);
-
-            grid.innerHTML = items.map(item => `
-                <div class="hani-card" onclick="openPlayer(${item.id})">
-                    <img src="${item.thumbnail}">
-                    <div class="hani-card-info">
-                        <div class="hani-card-title">${item.title}</div>
-                    </div>
-                </div>
-            `).join('');
-            renderPagination();
-        }
-
-        function renderPagination() {
-            const box = document.getElementById('pagination');
-            const total = Math.ceil(db.length / CONFIG.PER_PAGE);
-            let h = '';
-            for(let i=1; i<=total; i++) {
-                h += `<button onclick="setPage(${i})" class="page-btn ${i === currentPage ? 'active' : ''}">${i}</button>`;
-            }
-            box.innerHTML = h;
-        }
-
-        function setPage(i) {
-            currentPage = i;
-            render();
-            window.scrollTo(0,0);
-        }
-
-        function openPlayer(id) {
-            const item = db.find(x => x.id === id);
-            if(!item) return;
-
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-            document.getElementById('player-view').classList.add('active');
-            document.getElementById('video-label').textContent = item.title;
-            document.getElementById('video-title').textContent = item.title;
-
-            if(!player) {
-                player = videojs('vjs-player', {
-                    playbackRates: [0.5, 1, 1.5, 2],
-                    controlBar: {
-                        children: ['playToggle', 'volumePanel', 'progressControl', 'currentTimeDisplay', 'playbackRateMenuButton', 'fullscreenToggle']
-                    }
-                });
-            }
-            player.src({ type: 'video/mp4', src: item.video_url });
-            player.play();
-        }
-
-        function closePlayer() {
-            if(player) player.pause();
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-            document.getElementById('main-view').classList.add('active');
-        }
-
-        init();
+        
+        // Quality Switcher logic (Optional)
+        const video = document.getElementById('main-video');
+        // Tu yahan multiple sources switch karne ka UI bana sakta hai
+        
+        // Universal Click Ad: Every 4th click on anything
+        let totalClicks = 0;
+        document.body.addEventListener('click', () => {
+            totalClicks++;
+            if(totalClicks % 4 === 0) triggerUniversalAd();
+        });
     </script>
 </body>
 </html>
