@@ -4,17 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hani-Flow | Premium Aesthetic</title>
+    <title>Hani-Flow | No Download, Only Pain</title>
     
-    <!-- Fonts -->
+    <!-- Design Tokens -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Video.js -->
     <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
     <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
-    
-    <!-- Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -31,178 +27,125 @@
     </script>
 
     <style>
-        body { background-color: #ffffff; color: #111111; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        body { background-color: #ffffff; color: #111111; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
         
-        /* Premium Card Design (Reference Image Based) */
-        .kani-card {
+        /* Card UI - Reference Style */
+        .hani-card {
             position: relative;
             aspect-ratio: 1/1;
             overflow: hidden;
             border-radius: 12px;
             background: #000;
             cursor: pointer;
-            border: 1px solid #f3f4f6;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
         }
-        .kani-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.85;
-            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        .hani-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            opacity: 0.8; transition: transform 0.7s ease, opacity 0.5s;
         }
-        .kani-card:hover img { transform: scale(1.1); opacity: 0.7; }
-        .kani-card-overlay {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 15px;
-            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
-        }
-        .kani-card-title {
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        .hani-card:hover img { transform: scale(1.1); opacity: 0.5; }
+        .hani-card-info {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 15px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
             text-align: center;
         }
+        .hani-card-title {
+            color: #fff; font-size: 11px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.08em;
+        }
 
-        /* Custom Advanced Player Styles */
-        .video-js { width: 100%; border-radius: 16px; background-color: #000; }
-        .vjs-big-play-button { display: none !important; } /* Hidden for custom center button */
+        /* Player Overrides */
+        .video-js { width: 100%; border-radius: 20px; overflow: hidden; background: #000; }
+        .vjs-big-play-button { display: none !important; }
+        .vjs-control-bar { background: rgba(0,0,0,0.8) !important; backdrop-filter: blur(10px); }
         
-        /* Custom Center Play Button Animation */
-        #player-feedback {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(0.8);
-            z-index: 10;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            background: rgba(255,255,255,0.2);
-            backdrop-filter: blur(5px);
-            padding: 20px;
-            border-radius: 50%;
+        .page-btn {
+            padding: 10px 20px; border-radius: 12px; border: 1px solid #eee;
+            font-weight: 700; transition: 0.3s;
         }
-        #player-feedback.show { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+        .page-btn.active { background: #111; color: #fff; border-color: #111; }
 
-        /* Pagination Nodes */
-        .page-node {
-            padding: 8px 16px;
-            border-radius: 8px;
-            border: 1px solid #eee;
-            font-weight: 600;
-            transition: 0.3s;
-        }
-        .page-node.active { background: #111; color: #fff; border-color: #111; }
+        .view { display: none; }
+        .view.active { display: block; }
 
-        .view-section { display: none; }
-        .view-section.active { display: block; }
+        /* Floating Ad Skeleton */
+        .ad-insect { position: fixed; z-index: 100; pointer-events: none; }
     </style>
 </head>
 <body>
 
     <script>
         const CONFIG = {
+            // TERE 3 SMART LINKS YAHAN DAAL
+            AD_NETWORKS: [
+                "https://link1.com", 
+                "https://link2.com", 
+                "https://link3.com"
+            ],
             TELEGRAM: "https://t.me/yourchannel",
-            AD_LINK: "https://your-ad-link.com",
             PER_PAGE: 6
         };
-        let database = [];
+
+        let db = [];
         let currentPage = 1;
-        let mainPlayer = null;
+        let player = null;
+        let clickCount = 0;
+
+        // Har 3 click par ek random ad link khulega (Cockroach Logic)
+        function triggerCockroachAd() {
+            clickCount++;
+            if(clickCount % 3 === 0) {
+                const randomAd = CONFIG.AD_NETWORKS[Math.floor(Math.random() * CONFIG.AD_NETWORKS.length)];
+                window.open(randomAd, '_blank');
+            }
+        }
+
+        window.onclick = () => triggerCockroachAd();
     </script>
 
-    <!-- 1. POPUP / LANDING VIEW -->
-    <section id="view-landing" class="view-section active fixed inset-0 z-50 flex items-center justify-center p-6 bg-white">
-        <div id="age-modal" class="max-w-sm w-full text-center">
-            <div class="mb-6 flex justify-center text-rose-600">
-                <i data-lucide="alert-octagon" class="w-20 h-20"></i>
-            </div>
-            <h1 class="font-outfit text-4xl font-extrabold mb-4 italic">STOP!</h1>
-            <p class="text-gray-500 mb-8 font-medium">This site contains 18+ Uncensored content. By entering, you confirm you are a degenerate... I mean, an adult.</p>
-            <button onclick="confirmAge()" class="w-full bg-[#111] text-white py-4 rounded-2xl font-bold shadow-2xl hover:bg-gray-800 transition transform active:scale-95">Enter (I'm 18+)</button>
+    <!-- HEADER -->
+    <header class="p-5 flex justify-between items-center border-b border-gray-50 sticky top-0 bg-white/90 backdrop-blur-md z-50">
+        <div class="flex items-center gap-2">
+            <div class="bg-rose-600 text-white w-8 h-8 rounded flex items-center justify-center font-bold font-outfit">H</div>
+            <span class="font-outfit font-bold text-xl tracking-tight">HANI-FLOW</span>
+        </div>
+        <div class="flex gap-4 text-gray-400">
+            <i data-lucide="search" class="w-5 h-5"></i>
+            <i data-lucide="send" class="w-5 h-5" onclick="window.open(CONFIG.TELEGRAM)"></i>
+        </div>
+    </header>
+
+    <!-- MAIN GRID VIEW -->
+    <section id="main-view" class="view active max-w-5xl mx-auto px-6 py-10">
+        <div class="mb-10 flex items-center justify-between">
+            <h2 class="text-[10px] font-black uppercase tracking-[0.4em] text-gray-300">Weekly Stream</h2>
+            <div class="h-[1px] flex-1 bg-gray-50 mx-6"></div>
         </div>
 
-        <div id="tg-modal" class="hidden absolute inset-0 bg-white/90 backdrop-blur-md flex items-center justify-center p-6">
-            <div class="max-w-sm w-full bg-white border border-gray-100 p-10 rounded-[32px] shadow-[0_32px_64px_-15px_rgba(0,0,0,0.1)] text-center">
-                <i data-lucide="send" class="w-16 h-16 mx-auto text-sky-500 mb-6"></i>
-                <h2 class="font-outfit text-2xl font-bold mb-4">Join Telegram</h2>
-                <p class="text-gray-400 text-sm mb-8 font-medium">Join for permanent mirrors and latest updates. No join, no fun.</p>
-                <div class="space-y-4">
-                    <button onclick="window.open(CONFIG.TELEGRAM)" class="w-full bg-sky-500 text-white py-4 rounded-2xl font-bold shadow-lg shadow-sky-200">Join Channel</button>
-                    <button onclick="initApp()" class="w-full text-gray-400 font-bold py-2">Skip to Content</button>
-                </div>
-            </div>
+        <div id="grid" class="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <!-- Videos inject honge -->
+        </div>
+
+        <div id="pagination" class="mt-16 flex justify-center gap-2">
+            <!-- Pages inject honge -->
         </div>
     </section>
 
-    <!-- 2. MAIN GRID VIEW -->
-    <section id="view-main" class="view-section min-h-screen">
-        <header class="sticky top-0 bg-white/80 backdrop-blur-md border-b border-gray-50 z-40 px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-2">
-                <div class="bg-black text-white w-8 h-8 rounded flex items-center justify-center font-bold font-outfit">H</div>
-                <span class="font-outfit font-bold text-xl tracking-tight uppercase">Hani-Flow</span>
-            </div>
-            <div class="flex items-center gap-4 text-gray-400">
-                <i data-lucide="search" class="w-5 h-5"></i>
-                <i data-lucide="menu" class="w-6 h-6"></i>
-            </div>
-        </header>
+    <!-- PLAYER VIEW -->
+    <section id="player-view" class="view min-h-screen bg-black">
+        <div class="p-6 flex items-center justify-between bg-gradient-to-b from-black to-transparent text-white">
+            <button onclick="closePlayer()" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center"><i data-lucide="chevron-left"></i></button>
+            <span id="video-label" class="font-bold text-xs truncate max-w-[200px]">Streaming...</span>
+            <button onclick="window.open(CONFIG.TELEGRAM)" class="w-10 h-10 bg-sky-500 rounded-full flex items-center justify-center"><i data-lucide="send" class="w-4 h-4"></i></button>
+        </div>
 
-        <main class="max-w-5xl mx-auto px-4 py-10">
-            <div class="flex items-center justify-between mb-10">
-                <h2 class="font-outfit text-xs font-black uppercase tracking-[0.3em] text-gray-300">Weekly Update</h2>
-                <div class="h-[1px] flex-1 bg-gray-50 mx-4"></div>
+        <div class="h-[70vh] flex flex-col items-center justify-center px-4">
+            <div class="w-full max-w-4xl rounded-[32px] overflow-hidden shadow-2xl">
+                <video id="vjs-player" class="video-js vjs-default-skin vjs-fluid" controls preload="auto"></video>
             </div>
-
-            <div id="grid-container" class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-                <!-- Data injection -->
-            </div>
-
-            <div id="pagination" class="mt-16 flex justify-center gap-3">
-                <!-- Page nodes -->
-            </div>
-        </main>
-    </section>
-
-    <!-- 3. ADVANCED PLAYER VIEW -->
-    <section id="view-player" class="view-section min-h-screen bg-black">
-        <nav class="p-6 flex items-center justify-between text-white relative z-50 bg-gradient-to-b from-black/80 to-transparent">
-            <button onclick="closePlayer()" class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition">
-                <i data-lucide="chevron-left"></i>
-            </button>
-            <div class="flex flex-col items-center">
-                <span class="text-[10px] uppercase font-bold tracking-widest text-rose-500">Now Streaming</span>
-                <span id="p-label" class="font-outfit font-bold text-sm truncate max-w-[200px]">Video Title</span>
-            </div>
-            <button onclick="window.open(CONFIG.TELEGRAM)" class="w-12 h-12 bg-sky-500 rounded-full flex items-center justify-center">
-                <i data-lucide="send" class="w-5 h-5"></i>
-            </button>
-        </nav>
-
-        <div class="h-[75vh] flex flex-col items-center justify-center px-4">
-            <div class="player-shell relative w-full max-w-5xl shadow-2xl rounded-[20px] overflow-hidden group">
-                <!-- Custom Visual Feedback -->
-                <div id="player-feedback">
-                    <i id="feedback-icon" data-lucide="play" class="w-12 h-12 text-white fill-white"></i>
-                </div>
-                
-                <video id="hani-player" class="video-js vjs-default-skin vjs-fluid" controls preload="auto" playsinline>
-                    <p class="vjs-no-js text-white">Bhai browser update kar, video nahi chal rahi!</p>
-                </video>
-            </div>
-            
-            <div class="w-full max-w-5xl mt-8">
-                <h1 id="p-title" class="text-white font-outfit text-2xl font-bold mb-4">...</h1>
-                <div class="flex gap-4">
-                    <button onclick="openAd()" class="flex-1 bg-white text-black py-4 rounded-2xl font-bold hover:scale-105 transition-all">DOWNLOAD FULL HD</button>
-                    <button onclick="openAd()" class="px-8 border border-white/20 text-white rounded-2xl font-bold flex items-center gap-2">
-                        <i data-lucide="external-link" class="w-4 h-4"></i> MIRROR
-                    </button>
-                </div>
+            <div class="mt-8 w-full max-w-4xl">
+                <h1 id="video-title" class="text-white text-2xl font-bold font-outfit mb-2">...</h1>
+                <p class="text-gray-500 text-sm">Streaming server 1: Active. No downloads allowed. Join TG for backup.</p>
             </div>
         </div>
     </section>
@@ -210,43 +153,29 @@
     <script>
         lucide.createIcons();
 
-        function switchView(id) {
-            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-            document.getElementById(`view-${id}`).classList.add('active');
-            window.scrollTo(0,0);
-        }
-
-        function confirmAge() {
-            document.getElementById('age-modal').classList.add('hidden');
-            document.getElementById('tg-modal').classList.remove('hidden');
-        }
-
-        async function initApp() {
-            switchView('main');
+        async function init() {
             try {
-                const res = await fetch('video.json');
-                database = await res.json();
-                renderGrid();
-            } catch (err) {
-                console.error("JSON file missing!");
-                // Emergency Demo Data
-                database = [
-                    {id: 1, title: "Oceans Demo (Backup)", thumbnail: "https://picsum.photos/seed/p1/600", video_url: "https://vjs.zencdn.net/v/oceans.mp4"}
-                ];
-                renderGrid();
+                const r = await fetch('video.json');
+                db = await r.json();
+                render();
+            } catch(e) { 
+                console.error("video.json missing!"); 
+                // Fallback for demo
+                db = [{id:1, title:"Oceans Demo", thumbnail:"https://picsum.photos/seed/1/600", video_url:"https://vjs.zencdn.net/v/oceans.mp4"}];
+                render();
             }
         }
 
-        function renderGrid() {
-            const grid = document.getElementById('grid-container');
+        function render() {
+            const grid = document.getElementById('grid');
             const start = (currentPage - 1) * CONFIG.PER_PAGE;
-            const items = database.slice(start, start + CONFIG.PER_PAGE);
+            const items = db.slice(start, start + CONFIG.PER_PAGE);
 
             grid.innerHTML = items.map(item => `
-                <div class="kani-card" onclick="openVideo(${item.id})">
-                    <img src="${item.thumbnail}" loading="lazy">
-                    <div class="kani-card-overlay">
-                        <div class="kani-card-title">${item.title}</div>
+                <div class="hani-card" onclick="openPlayer(${item.id})">
+                    <img src="${item.thumbnail}">
+                    <div class="hani-card-info">
+                        <div class="hani-card-title">${item.title}</div>
                     </div>
                 </div>
             `).join('');
@@ -254,81 +183,52 @@
         }
 
         function renderPagination() {
-            const container = document.getElementById('pagination');
-            const total = Math.ceil(database.length / CONFIG.PER_PAGE);
-            let html = '';
+            const box = document.getElementById('pagination');
+            const total = Math.ceil(db.length / CONFIG.PER_PAGE);
+            let h = '';
             for(let i=1; i<=total; i++) {
-                html += `<button onclick="setPage(${i})" class="page-node ${i === currentPage ? 'active' : ''}">${i}</button>`;
+                h += `<button onclick="setPage(${i})" class="page-btn ${i === currentPage ? 'active' : ''}">${i}</button>`;
             }
-            container.innerHTML = html;
+            box.innerHTML = h;
         }
 
         function setPage(i) {
             currentPage = i;
-            renderGrid();
-            if(Math.random() < 0.2) openAd();
+            render();
+            window.scrollTo(0,0);
         }
 
-        function openVideo(id) {
-            const item = database.find(x => x.id === id);
+        function openPlayer(id) {
+            const item = db.find(x => x.id === id);
             if(!item) return;
 
-            switchView('player');
-            document.getElementById('p-label').textContent = item.title;
-            document.getElementById('p-title').textContent = item.title;
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('player-view').classList.add('active');
+            document.getElementById('video-label').textContent = item.title;
+            document.getElementById('video-title').textContent = item.title;
 
-            if(!mainPlayer) {
-                mainPlayer = videojs('hani-player', {
-                    playbackRates: [0.5, 1, 1.25, 1.5, 2],
+            if(!player) {
+                player = videojs('vjs-player', {
+                    playbackRates: [0.5, 1, 1.5, 2],
                     controlBar: {
-                        children: [
-                            'playToggle', 'volumePanel', 'progressControl',
-                            'currentTimeDisplay', 'playbackRateMenuButton', 'fullscreenToggle'
-                        ]
-                    }
-                });
-
-                // Custom Visual Feedback Logic
-                mainPlayer.on('play', () => showFeedback('play'));
-                mainPlayer.on('pause', () => showFeedback('pause'));
-                
-                // Midroll Ads (Banda jab video dekh raha ho tabhi ad chipkao)
-                mainPlayer.on('timeupdate', () => {
-                    let now = Math.floor(mainPlayer.currentTime());
-                    if(now > 0 && now % 120 === 0 && !mainPlayer.paused()) {
-                        mainPlayer.pause();
-                        openAd();
+                        children: ['playToggle', 'volumePanel', 'progressControl', 'currentTimeDisplay', 'playbackRateMenuButton', 'fullscreenToggle']
                     }
                 });
             }
-
-            mainPlayer.src({ type: 'video/mp4', src: item.video_url });
-            mainPlayer.play();
-        }
-
-        function showFeedback(type) {
-            const box = document.getElementById('player-feedback');
-            const icon = document.getElementById('feedback-icon');
-            icon.setAttribute('data-lucide', type);
-            lucide.createIcons();
-            box.classList.add('show');
-            setTimeout(() => box.classList.remove('show'), 500);
+            player.src({ type: 'video/mp4', src: item.video_url });
+            player.play();
         }
 
         function closePlayer() {
-            if(mainPlayer) mainPlayer.pause();
-            switchView('main');
+            if(player) player.pause();
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('main-view').classList.add('active');
         }
 
-        function openAd() {
-            window.open(CONFIG.AD_LINK, '_blank');
-        }
-
-        // Global random ad chance on click (Dhandha logic)
-        window.onclick = () => { if(Math.random() < 0.1) openAd(); };
+        init();
     </script>
 </body>
 </html>
 
 ```
-      
+    
